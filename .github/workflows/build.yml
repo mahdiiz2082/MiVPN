@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -12,7 +14,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-            - run: unzip "MiVPN (6).zip"
+      - run: |
+          f=$(git log --pretty=format: --name-only --diff-filter=AM -- '*.zip' | grep -m1 zip)
+          echo "Building from $f"
+          unzip "$f"
       - run: mkdir -p MiVPN/app/libs && curl -fL -o MiVPN/app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar
       - run: gradle -p MiVPN assembleDebug
       - uses: actions/upload-artifact@v4
