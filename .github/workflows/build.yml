@@ -12,7 +12,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - run: unzip MiVPN.zip
+      - run: unzip "MiVPN (4).zip"
       - run: gradle -p MiVPN assembleDebug
       - uses: actions/upload-artifact@v4
         with:
