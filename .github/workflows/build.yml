@@ -16,9 +16,10 @@ jobs:
           gradle-version: "8.7"
       - run: |
           f=$(git log --pretty=format: --name-only --diff-filter=AM -- '*.zip' | grep -m1 zip)
-          echo "Building from $f"
           unzip "$f"
       - run: mkdir -p MiVPN/app/libs && curl -fL -o MiVPN/app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar
+      - run: |
+          echo 'android { defaultConfig { ndk { abiFilters += "arm64-v8a" } }; packaging { jniLibs { useLegacyPackaging = true } }; androidResources { ignoreAssetsPattern = "!*.dat" } }' >> MiVPN/app/build.gradle.kts
       - run: gradle -p MiVPN assembleDebug
       - uses: actions/upload-artifact@v4
         with:
