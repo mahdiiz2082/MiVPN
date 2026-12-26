@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -44,3 +46,8 @@ jobs:
         with:
           name: MiVPN-apk
           path: MiVPN/app/build/outputs/apk/debug/app-debug.apk
+      - run: |
+          cp MiVPN/app/build/outputs/apk/debug/app-debug.apk MiVPN.apk
+          gh release create "v$GITHUB_RUN_NUMBER" MiVPN.apk --title "MiVPN $GITHUB_RUN_NUMBER" --notes "update" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
