@@ -3,6 +3,8 @@ on: [push, workflow_dispatch]
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      KEY_PASS: ${{ secrets.KEY_PASS }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,8 +20,25 @@ jobs:
           f=$(git log --pretty=format: --name-only --diff-filter=AM -- '*.zip' | grep -m1 zip)
           unzip "$f"
       - run: mkdir -p MiVPN/app/libs && curl -fL -o MiVPN/app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.11/libv2ray.aar
+      - run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > MiVPN/app/mivpn.p12
       - run: |
-          echo 'android { defaultConfig { ndk { abiFilters += "arm64-v8a" } }; packaging { jniLibs { useLegacyPackaging = true } }; androidResources { ignoreAssetsPattern = "!*.dat" } }' >> MiVPN/app/build.gradle.kts
+          cat >> MiVPN/app/build.gradle.kts <<'EOF'
+          android {
+              defaultConfig {
+                  versionCode = System.getenv("GITHUB_RUN_NUMBER").toInt()
+                  ndk { abiFilters += "arm64-v8a" }
+              }
+              packaging { jniLibs { useLegacyPackaging = true } }
+              androidResources { ignoreAssetsPattern = "!*.dat" }
+              signingConfigs.getByName("debug") {
+                  storeFile = file("mivpn.p12")
+                  storeType = "pkcs12"
+                  storePassword = System.getenv("KEY_PASS")
+                  keyAlias = "mivpn"
+                  keyPassword = System.getenv("KEY_PASS")
+              }
+          }
+          EOF
       - run: gradle -p MiVPN assembleDebug
       - uses: actions/upload-artifact@v4
         with:
