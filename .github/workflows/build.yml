@@ -1,8 +1,5 @@
 name: build
-on:
-  push:
-    paths-ignore: ["message.txt"]
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 permissions:
   contents: write
 jobs:
@@ -44,18 +41,13 @@ jobs:
               }
           }
           EOF
-      - shell: bash
-        run: |
-          gradle -p MiVPN assembleDebug 2>&1 | tee log.txt || {
-            { grep -E "^e:|error:" log.txt; grep -A8 "What went wrong" log.txt; } | head -9 | while read -r l; do echo "::error::$l"; done
-            exit 1
-          }
+      - run: gradle -p MiVPN assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: MiVPN-apk
           path: MiVPN/app/build/outputs/apk/debug/app-debug.apk
       - run: |
           cp MiVPN/app/build/outputs/apk/debug/app-debug.apk MiVPN.apk
-          gh release create "v$GITHUB_RUN_NUMBER" MiVPN.apk --title "MiVPN $GITHUB_RUN_NUMBER" --notes "update" --latest
+          gh release create "v$GITHUB_RUN_NUMBER" MiVPN.apk MiVPN/notes.txt --title "MiVPN $GITHUB_RUN_NUMBER" --notes "update" --latest
         env:
           GH_TOKEN: ${{ github.token }}
